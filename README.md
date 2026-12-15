@@ -1,0 +1,124 @@
+# 拾图 · 文章图片批量下载
+
+粘贴一条链接（或 App 里复制的整段分享文案），把文章里的图片全部抓下来，预览、勾选后按你自己的命名规则批量存到本地。
+
+线上示例部署：<https://pic.needai.ren/>
+
+支持平台：
+
+| 平台 | 支持形态 | 取图方式 |
+|---|---|---|
+| 小红书 | 图文笔记、`xhslink` 短链、整段分享文案 | 读页面里的 `__INITIAL_STATE__` 取原图列表 |
+| 抖音 | **图文**笔记 `/note/<id>` | 真实浏览器渲染后读图集，按资源名去重 |
+| 微信公众号 | `mp.weixin.qq.com/s/...` | 直接取 HTML 正文区的 `img` |
+| 任意网页 | 博客、新闻、商品详情页 | `<img>` / `og:image`，不足 2 张时用浏览器兜底 |
+
+不支持：抖音/小红书**视频**作品（只给封面或直接提示不支持）、需要登录的私密内容。
+
+![桌面端](docs/shots/report-desktop-hero.jpg)
+![解析结果](docs/shots/report-desktop-results.jpg)
+
+## 功能
+
+- **粘贴即解析**：自动识别链接归属平台；一次最多 6 条；部分失败不影响其他链接，每条失败都给出中文原因。
+- **先看再下**：缩略图网格 + 大图预览（左右翻页 / 键盘 ← → / 手机滑动），在预览里就能直接「勾选这张」。
+- **挑着下**：单张勾选、整组全选、全部选中 / 清空 / 反选，底部实时显示「已选 N 张 / 共 M 张」。
+- **命名规则**：标题 + 编号（默认）、自定义名称 + 编号、只用编号；编号 2 位或 3 位、可设起始序号；**前 3 个文件名实时预览**。
+- **两种下载**：打包 ZIP（适合一次带走）/ 逐张保存；可选「统一转 JPG」或「保留原格式」。
+- **真实进度**：百分比进度条、已完成张数、累计体积、失败张数、逐张状态与失败原因，失败项可单独重试。
+- **移动端**：响应式、无横向滚动、safe-area 适配、输入框 16px 防缩放、点击区 ≥44px。
+
+| 下载设置 | 打包完成 |
+|---|---|
+| ![设置](docs/shots/final-desktop-settings.jpg) | ![完成](docs/shots/final-desktop-done.jpg) |
+
+## 技术架构
+
+```
+浏览器
+  │  粘贴链接
+  ▼
+POST /api/parse ──► 平台分派 ──► 提取器（浏览器渲染 / HTML 解析）
+  │                                  │
+  │                                  ▼
+  │                        过滤非公网地址 + HMAC 签名 + 登记已签发
+  ▼
+图片网格（缩略图走 /api/img 签名代理，不直连 CDN）
+  │  勾选子集
+  ▼
+POST /api/zip ──► 打包任务（3 并发 worker）──► SSE 推进度 ──► GET /api/zip/{id}/file
+```
+
+- **前端**：原生 HTML/CSS/JS，无框架、无构建、无外部 CDN。
+- **后端**：Node.js 22 + Express 4，单进程监听 `127.0.0.1:3005`，由 Nginx 反代。
+- **渲染**：`puppeteer-core` + Chrome；**抖音必须 headful**（Xvfb 虚拟屏），headless 会拿到空壳页。
+- **图片**：`sharp` 做 webp→JPG 转换；`archiver` v8 打 ZIP。
+
+### 目录
+
+```
+server.js              接口入口（解析 / 图片代理 / 打包 / 进度）
+lib/
+  links.js             链接识别、平台判定、短链与 id 提取
+  browser.js           浏览器单例、页并发、内存水位与空闲回收
+  net.js               带超时的抓取、大小上限、图片类型嗅探
+  download.js          单图下载 + 格式转换
+  jobs.js              ZIP 任务、并发 worker、SSE 广播
+  guard.js             只放行公网地址（防 SSRF / 开放代理）
+  extractors/          小红书 / 抖音 / 公众号 / 通用网页 四个提取器
+public/                前端三件套 + 图标
+tools/smoke.sh         端到端冒烟脚本
+deploy/                部署说明、systemd 单元、静态资源版本脚本
+docs/                  项目说明、前端规格、截图
+```
+
+## 接口
+
+| 接口 | 说明 |
+|---|---|
+| `POST /api/parse` `{text}` | 一次最多 6 条链接，返回 `items[]`（标题/作者/图片，含签名代理地址）与 `errors[]`（中文原因） |
+| `GET /api/img?u&s[&dl=1&name&fmt=jpg]` | 签名代理；`dl=1` 以附件下载，服务端按真实文件头补扩展名 |
+| `POST /api/zip` `{items,zipName,fmt}` | 建打包任务，只接受本次解析签发过的地址 |
+| `GET /api/zip/{id}/events` | SSE 进度（state / total / done / failed / bytes / 逐张状态） |
+| `GET /api/zip/{id}/file` | 下载 ZIP（任务完成后才可下） |
+| `GET /api/health` | 健康检查 |
+
+## 运行
+
+```bash
+git clone https://github.com/dennis926/pic-downloader.git
+cd pic-downloader
+npm install
+
+# 需要本机有 Chrome/Chromium；程序会按 lib/browser.js 里的候选路径查找
+export PORT=3005
+
+# 抖音必须 headful，否则页面反爬会返回空壳
+xvfb-run -a -s "-screen 0 1280x900x24" node server.js
+# 有桌面的机器可直接 node server.js
+```
+
+打开 <http://127.0.0.1:3005/>。
+
+## 安全设计
+
+- 图片代理必须带 HMAC 签名（密钥首次启动自动生成在 `.state/secret.key`），不是开放代理。
+- 打包接口只接受解析阶段签发过的图片地址（3 小时有效），阻断任意 URL 访问。
+- 只放行公网 `http(s)` 与 80/443 端口，拒绝内网、回环与非常规端口。
+- 默认限流：解析 40 次/小时/IP、打包 30 次/小时/IP；单次 6 条链接；打包上限 300 张、单图 30MB。
+- `.state/`、`data/` 已在 `.gitignore` 中排除，签名密钥与临时压缩包不会入库。
+
+## 已知边界
+
+- 抖音拿到的是页面渲染出的版本（约 960×960，q75 webp），不是原生大图；抖音不提供公开原图直链。
+- 小红书原图是 webp，「统一转 JPG」时会有一次重编码。
+- 依赖页面结构：平台改版可能导致提取器失效，届时需要更新 `lib/extractors/`。
+- 短链（`v.douyin.com`、`xhslink.com`）逻辑已实现，但需要未过期的真实样本才能验证。
+
+## 免责
+
+仅用于下载自己发布的、或已获得授权的内容。请遵守各平台服务条款与著作权规定，不要去除他人作品的权利标识后传播。
+
+## 部署说明
+
+见 [deploy/README.md](deploy/README.md)：Nginx 反代（SSE 需关闭缓冲）、systemd 单元、证书、以及改前端后必须重算静态资源版本（`python3 deploy/hash_assets.py`）。

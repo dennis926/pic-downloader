@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1014" />
+<meta name="description" content="粘贴小红书、抖音、微信公众号或普通网页链接，自动提取文章里的全部图片，按标题重命名并打包成 ZIP 下载。" />
+<title>拾图 · 文章图片批量下载</title>
+<meta property="og:title" content="拾图 · 文章图片批量下载" />
+<meta property="og:description" content="粘贴小红书、抖音、微信公众号或普通网页链接，自动提取文章里的全部图片，按标题重命名并打包成 ZIP 下载。" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://pic.needai.ren/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/favicon.svg" />
+<link rel="stylesheet" href="/app.css?v=a0512c24" />
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.2 3.4 7.8 12 12.4l8.6-4.6L12 3.2Z"/><path d="M3.4 12.2 12 16.8l8.6-4.6"/><path d="M3.4 16.2 12 20.8l8.6-4.6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.4 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.4Z"/><path d="M18.6 16.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6 9.6 17.4 19.2 6.6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.6 5.4 8 12l6.6 6.6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.4 5.4 16 12l-6.6 6.6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3.6v10.8"/><path d="M7.4 10.2 12 14.8l4.6-4.6"/><path d="M4.6 19.4h14.8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17.8 7H20M4 17h4.2M13 17h7"/><circle cx="15.4" cy="7" r="2.4"/><circle cx="10.6" cy="17" r="2.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2 3.4 19.8h17.2L12 4.2Z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6.5 9.5 12 15l5.5-5.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4.4 17.2 9 12.6l3.8 3.8L15.8 12l3.8 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20.2 4.4v5h-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l2.9-2.9a4 4 0 0 0-5.7-5.7l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-2.9 2.9a4 4 0 0 0 5.7 5.7l1.4-1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 1.9"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24"><path d="M6.5 3.6h11v4.2h-11z"/><path d="M6.5 7.8h11l1.9 9.6a2.4 2.4 0 0 1-2.4 2.9H7a2.4 2.4 0 0 1-2.4-2.9l1.9-9.6Z"/><path d="M10.4 12.6h3.2"/><path d="M10.4 15.6h3.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M13.6 3.6H7a2.4 2.4 0 0 0-2.4 2.4v12a2.4 2.4 0 0 0 2.4 2.4h10a2.4 2.4 0 0 0 2.4-2.4V9.4l-5.8-5.8Z"/><path d="M13.4 3.8v5.8h5.8"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="拾图首页">
+      <span class="brand-mark"><svg class="ic"><use href="#i-layers"/></svg></span>
+      <span class="brand-text"><strong>拾图</strong><em>文章图片批量下载</em></span>
+    </a>
+    <div class="topbar-meta" id="healthBox"><span class="live-dot" id="healthDot"></span><span id="healthText">正在检测服务</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow"><svg class="ic"><use href="#i-spark"/></svg>小红书 · 抖音 · 微信公众号 · 网页</p>
+    <h1>粘贴链接，<span class="grad">把整篇文章的图</span><br class="br-m" />一次带走</h1>
+    <p class="lede">自动识别图集、按标题重命名、打包成 ZIP。无需登录，不用装插件。</p>
+  </section>
+
+  <section class="card input-card">
+    <div class="input-head">
+      <label class="field-label" for="linkInput">粘贴分享链接或整段分享文字</label>
+      <span class="kbd-hint"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><span>+</span><kbd>Enter</kbd><span>解析</span></span>
+    </div>
+    <textarea id="linkInput" rows="4" spellcheck="false" autocomplete="off" placeholder="一次最多 6 条链接，支持整段分享文案：&#10;https://www.rednote.com/discovery/item/…&#10;复制时连同“复制链接”带出的文字一起粘贴也可以，会自动提取其中链接"></textarea>
+    <div class="chips" id="platformChips" hidden></div>
+    <div class="alert error inline" id="inputError" hidden></div>
+    <div class="input-actions">
+      <span class="input-note" id="inputNote">一次最多 6 条 · 公众号 1–3 秒，小红书 / 抖音约 10 秒</span>
+      <button class="btn primary" id="parseBtn" type="button"><svg class="ic"><use href="#i-spark"/></svg><span>解析图片</span></button>
+    </div>
+  </section>
+
+  <section class="card stage" id="stageCard" hidden>
+    <div class="stage-top">
+      <div class="stage-title" id="stageTitle">正在识别链接…</div>
+      <div class="stage-time" id="stageTime">0.0s</div>
+    </div>
+    <div class="stage-bar"><i id="stageBarFill"></i></div>
+    <ol class="steps">
+      <li class="step" data-s="1"><i class="dot"></i><span>识别链接</span><em>等待中</em></li>
+      <li class="step" data-s="2"><i class="dot"></i><span>打开页面</span><em>等待中</em></li>
+      <li class="step" data-s="3"><i class="dot"></i><span>提取图片</span><em>等待中</em></li>
+    </ol>
+    <p class="stage-tip">小红书 / 抖音需要真实渲染页面，一般 4–12 秒；请保持页面打开，不要关闭。</p>
+  </section>
+
+  <div class="alert error" id="globalError" hidden></div>
+
+  <section class="results" id="resultsSection" hidden>
+    <div class="results-head">
+      <div class="results-title">解析结果<span class="muted" id="resultCount"></span></div>
+      <div class="sel-actions">
+        <button class="mini-btn" type="button" data-act="all">全部选中</button>
+        <button class="mini-btn" type="button" data-act="none">清空</button>
+        <button class="mini-btn" type="button" data-act="invert">反选</button>
+      </div>
+    </div>
+    <div id="cards"></div>
+    <div id="errorList"></div>
+  </section>
+
+  <section class="empty" id="emptyState">
+    <div class="guide-grid">
+      <article class="guide">
+        <div class="guide-head">
+          <span class="guide-ico rose"><svg class="ic"><use href="#i-image"/></svg></span>
+          <div><h2>小红书</h2><p>笔记内「分享 → 复制链接」</p></div>
+        </div>
+        <ol class="guide-steps">
+          <li>打开笔记，点右上角分享</li>
+          <li>选择「复制链接」，回到这里粘贴</li>
+        </ol>
+        <button class="link-btn" type="button" data-sample="xhs"><svg class="ic"><use href="#i-link"/></svg>填入小红书示例</button>
+      </article>
+      <article class="guide">
+        <div class="guide-head">
+          <span class="guide-ico blue"><svg class="ic"><use href="#i-grid"/></svg></span>
+          <div><h2>抖音</h2><p>图文笔记里的全部配图</p></div>
+        </div>
+        <ol class="guide-steps">
+          <li>作品页点「分享 → 复制链接」</li>
+          <li>粘贴整段分享文字也可以</li>
+        </ol>
+        <button class="link-btn" type="button" data-sample="douyin"><svg class="ic"><use href="#i-link"/></svg>填入抖音示例</button>
+      </article>
+      <article class="guide">
+        <div class="guide-head">
+          <span class="guide-ico green"><svg class="ic"><use href="#i-doc"/></svg></span>
+          <div><h2>微信公众号</h2><p>图文文章里的全部配图</p></div>
+        </div>
+        <ol class="guide-steps">
+          <li>文章页右上角「⋯」</li>
+          <li>选择「复制链接」，回到这里粘贴</li>
+        </ol>
+        <button class="link-btn" type="button" data-sample="wechat"><svg class="ic"><use href="#i-link"/></svg>填入公众号示例</button>
+      </article>
+    </div>
+    <p class="empty-foot">普通网页链接同样支持，例如博客、新闻与商品详情页。</p>
+  </section>
+
+</main>
+
+<div class="bottombar" id="bottombar" hidden>
+  <div class="bb-in">
+    <div class="bb-count" id="selSummary" aria-live="polite">已选 <b>0</b> 张 / 共 <i>0</i> 张</div>
+    <button class="btn primary bb-btn" id="openSettings" type="button"><svg class="ic"><use href="#i-sliders"/></svg><span>下载设置</span></button>
+  </div>
+</div>
+
+<div class="scrim" id="settingsScrim" hidden></div>
+<aside class="sheet settings" id="settingsSheet" hidden role="dialog" aria-modal="true" aria-label="下载设置">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <div><h2>下载设置</h2><p class="sheet-sub">文件名、编号与打包方式</p></div>
+    <button class="icon-btn" id="closeSettings" type="button" aria-label="关闭设置"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <div class="field-label">命名方式</div>
+      <div class="seg" id="segMode" role="radiogroup" aria-label="命名方式">
+        <button type="button" data-v="title" role="radio">标题 + 编号</button>
+        <button type="button" data-v="custom" role="radio">自定义 + 编号</button>
+        <button type="button" data-v="seq" role="radio">只用编号</button>
+      </div>
+    </div>
+
+    <div class="field" id="customNameField" hidden>
+      <label class="field-label" for="customName">自定义名称</label>
+      <input id="customName" type="text" inputmode="text" maxlength="40" placeholder="留空则使用文章标题" value="图片" />
+    </div>
+
+    <div class="preview">
+      <div class="preview-head"><span>文件名预览</span><em id="previewNote">前 3 个</em></div>
+      <ul id="previewList"></ul>
+      <p class="hint" id="zipHint"></p>
+    </div>
+
+    <div class="field-row">
+      <div class="field half">
+        <div class="field-label">编号位数</div>
+        <div class="seg" id="segDigits" role="radiogroup" aria-label="编号位数">
+          <button type="button" data-v="2" role="radio">2 位</button>
+          <button type="button" data-v="3" role="radio">3 位</button>
+        </div>
+      </div>
+      <div class="field half">
+        <label class="field-label" for="startSeq">起始序号</label>
+        <input id="startSeq" type="number" inputmode="numeric" min="0" max="9999" step="1" value="1" />
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">打包方式</div>
+      <div class="seg" id="segPack" role="radiogroup" aria-label="打包方式">
+        <button type="button" data-v="zip" role="radio">打包成 ZIP</button>
+        <button type="button" data-v="each" role="radio">逐张下载</button>
+      </div>
+      <p class="hint" id="packHint">ZIP 适合一次带走全部；逐张下载会连续保存，浏览器可能询问是否允许下载多个文件。</p>
+    </div>
+
+    <div class="field">
+      <div class="field-label">输出格式</div>
+      <div class="seg" id="segFmt" role="radiogroup" aria-label="输出格式">
+        <button type="button" data-v="jpg" role="radio">统一 JPG</button>
+        <button type="button" data-v="keep" role="radio">保留原格式</button>
+      </div>
+      <p class="hint">统一 JPG 兼容性最好，webp 会自动转换；保留原格式不会再压缩。</p>
+    </div>
+
+    <p class="hint persist"><svg class="ic"><use href="#i-check"/></svg>设置会自动保存在本机浏览器</p>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn ghost" id="cancelSettings" type="button">取消</button>
+    <button class="btn primary" id="startDownload" type="button">开始下载</button>
+  </div>
+</aside>
+
+<div class="scrim" id="progressScrim" hidden></div>
+<div class="progress-modal" id="progressModal" hidden role="dialog" aria-modal="true" aria-label="下载进度">
+  <div class="pm-head">
+    <div class="pm-head-text"><h2 id="pmTitle">正在打包下载</h2><p id="pmSub">准备中…</p></div>
+    <button class="icon-btn" id="closeProgress" type="button" aria-label="关闭进度面板"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="pm-stat">
+    <span class="pm-percent" id="pmPercent">0%</span>
+    <div class="pm-meta">
+      <span id="pmDone">已完成 0/0</span>
+      <span id="pmSize">0 B</span>
+      <span id="pmFailed">失败 0</span>
+    </div>
+  </div>
+  <div class="pm-bar"><i id="pmBar"></i></div>
+  <div class="pm-list" id="pmList"></div>
+  <div class="pm-foot" id="pmFoot"></div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="图片预览">
+  <button class="lb-close icon-btn" id="lbClose" type="button" aria-label="关闭预览"><svg class="ic"><use href="#i-x"/></svg></button>
+  <button class="lb-nav prev" id="lbPrev" type="button" aria-label="上一张"><svg class="ic"><use href="#i-left"/></svg></button>
+  <button class="lb-nav next" id="lbNext" type="button" aria-label="下一张"><svg class="ic"><use href="#i-right"/></svg></button>
+  <figure class="lb-fig"><img id="lbImg" alt="图片预览" /></figure>
+  <div class="lb-meta"><span class="lb-counter" id="lbCounter">1 / 1</span><span class="lb-title" id="lbTitle"></span>
+    <button class="lb-pick" id="lbPick" type="button"><svg class="ic"><use href="#i-check"/></svg><span>勾选这张</span></button>
+  </div>
+  <p class="lb-tip">← → 切换 · Esc 关闭 · 手机可左右滑动</p>
+</div>
+
+<script src="/app.js?v=266f66d6" defer></script>
+</body>
+</html>

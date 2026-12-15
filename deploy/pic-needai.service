@@ -1,0 +1,22 @@
+[Unit]
+Description=pic.needai.ren 图片抓取下载服务
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/www/wwwroot/pic.needai.ren
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=768
+ExecStart=/usr/bin/xvfb-run -a -s "-screen 0 1280x900x24" /usr/bin/node /www/wwwroot/pic.needai.ren/server.js
+Restart=always
+RestartSec=3
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=15
+LimitNOFILE=65535
+StandardOutput=append:/www/wwwlogs/pic-needai-app.log
+StandardError=append:/www/wwwlogs/pic-needai-app.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# 运行时数据（压缩包、缓存、签名密钥，绝不入库）
+data/
+.state/
+*.zip
+*.log
+
+# 宝塔面板生成的站点文件
+.htaccess
+.user.ini
+.htpasswd
+404.html
+502.html
+
+# 编辑器和系统文件
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
