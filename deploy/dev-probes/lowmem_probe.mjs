@@ -1,7 +1,7 @@
 // 低内存场景验证：把水位阈值调到极高，强制走「释放常驻浏览器 → 重新拉起」分支，
 // 确认解析仍然成功、日志里有释放动作。
-import { parseDouyin } from '/www/wwwroot/pic.needai.ren/lib/extractors/douyin.js';
-import { availableMB, getBrowser, closeBrowser } from '/www/wwwroot/pic.needai.ren/lib/browser.js';
+import { parseDouyin } from '../../lib/extractors/douyin.js';
+import { availableMB, getBrowser, closeBrowser } from '../../lib/browser.js';
 
 console.log('阈值环境变量 BROWSER_MIN_AVAIL_MB =', process.env.BROWSER_MIN_AVAIL_MB);
 console.log('当前可用内存', availableMB(), 'MB');

@@ -122,3 +122,15 @@ xvfb-run -a -s "-screen 0 1280x900x24" node server.js
 ## 部署说明
 
 见 [deploy/README.md](deploy/README.md)：Nginx 反代（SSE 需关闭缓冲）、systemd 单元、证书、以及改前端后必须重算静态资源版本（`python3 deploy/hash_assets.py`）。
+
+**换机器 / 迁到正式服务器**：见 [docs/MIGRATION.md](docs/MIGRATION.md)，新机上一键：
+
+```bash
+git clone https://github.com/dennis926/pic-downloader.git && cd pic-downloader
+bash deploy/install.sh --check                      # 体检：依赖、内存、三平台连通性
+sudo DOMAIN=你的域名 bash deploy/install.sh         # 装依赖 + 建服务 + Nginx
+BASE=http://127.0.0.1:3005 bash tools/smoke.sh      # 全链路冒烟，看到「全部通过」再切 DNS
+```
+
+浏览器路径不再写死：按 `CHROME_PATH` 环境变量 → Playwright 自带内核 → 系统 chromium/chrome 的顺序查找。
+`/api/health` 会回显 `chrome`、`display`、`memAvailableMB`、`host`，迁完先看它确认环境对不对。

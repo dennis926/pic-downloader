@@ -6,7 +6,7 @@ import hashlib
 import pathlib
 import re
 
-PUB = pathlib.Path('/www/wwwroot/pic.needai.ren/public')
+PUB = pathlib.Path(__file__).resolve().parent.parent / 'public'
 INDEX = PUB / 'index.html'
 
 

@@ -1,7 +1,9 @@
 import puppeteer from 'puppeteer-core';
 import fs from 'fs';
 
-const exe = '/root/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
+import { chromeVersionHint } from '../../lib/browser.js';
+const exe = process.env.CHROME_PATH || chromeVersionHint();
+const BASE = process.env.BASE || 'https://pic.needai.ren';
 const browser = await puppeteer.launch({
   executablePath: exe, headless: 'shell',
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--lang=zh-CN'],
@@ -16,7 +18,7 @@ page.on('requestfailed', (r) => {
   if (!/favicon|google|doubleclick/.test(u)) errors.push('reqfail: ' + u.slice(0, 100) + ' ' + (r.failure()?.errorText || ''));
 });
 
-const resp = await page.goto('https://pic.needai.ren/', { waitUntil: 'networkidle2', timeout: 45000 });
+const resp = await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 45000 });
 console.log('status', resp.status());
 const icon = await page.evaluate(async () => {
   const r = await fetch('/favicon.svg');
@@ -38,7 +40,7 @@ console.log(JSON.stringify(stats));
 await page.screenshot({ path: '/tmp/pic-final-desktop.png' });
 const mobile = await browser.newPage();
 await mobile.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-await mobile.goto('https://pic.needai.ren/', { waitUntil: 'networkidle2', timeout: 45000 });
+await mobile.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 45000 });
 await mobile.screenshot({ path: '/tmp/pic-final-mobile-empty.png' });
 await mobile.type('#linkInput', 'https://www.rednote.com/discovery/item/683e8f9a000000002202fed1');
 await mobile.click('#parseBtn');

@@ -8,6 +8,9 @@ Type=simple
 WorkingDirectory=/www/wwwroot/pic.needai.ren
 Environment=NODE_ENV=production
 Environment=NODE_OPTIONS=--max-old-space-size=768
+Environment=PUBLIC_HOST=pic.needai.ren
+Environment=PORT=3005
+Environment=CHROME_PATH=/root/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome
 ExecStart=/usr/bin/xvfb-run -a -s "-screen 0 1280x900x24" /usr/bin/node /www/wwwroot/pic.needai.ren/server.js
 Restart=always
 RestartSec=3

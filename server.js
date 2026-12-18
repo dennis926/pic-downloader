@@ -12,6 +12,7 @@ import { createJob, getJob, subscribe } from './lib/jobs.js';
 import { downloadImage, MIME_BY_EXT } from './lib/download.js';
 import { ExtractError } from './lib/errors.js';
 import { isSafePublicUrl } from './lib/guard.js';
+import { chromeVersionHint, availableMB } from './lib/browser.js';
 
 const app = express();
 app.set('trust proxy', true);
@@ -216,7 +217,18 @@ app.get('/api/zip/:id/file', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, uptime: Math.round(process.uptime()), ts: Date.now() });
+  res.json({
+    ok: true,
+    uptime: Math.round(process.uptime()),
+    ts: Date.now(),
+    // 迁移到新机器后，这几项用来快速确认环境是否正确
+    host: process.env.PUBLIC_HOST || null,
+    port: PORT,
+    node: process.version,
+    chrome: chromeVersionHint(),
+    display: process.env.DISPLAY || null,
+    memAvailableMB: availableMB(),
+  });
 });
 
 app.get('/api/platforms', (req, res) => {
@@ -237,7 +249,7 @@ app.use((err, req, res, next) => {
 process.on('unhandledRejection', (e) => log('[unhandledRejection]', e && e.message));
 process.on('uncaughtException', (e) => log('[uncaughtException]', e && e.message));
 
-const server = app.listen(PORT, '127.0.0.1', () => log(`pic.needai.ren server on http://127.0.0.1:${PORT}`));
+const server = app.listen(PORT, '127.0.0.1', () => log(`server on http://127.0.0.1:${PORT}（站点 ${process.env.PUBLIC_HOST || '未设置 PUBLIC_HOST'}）`));
 server.on('error', (e) => {
   log('[server] listen error', e.message);
   process.exit(1);

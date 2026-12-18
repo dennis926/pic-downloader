@@ -1,5 +1,15 @@
 # 部署与运维（pic.needai.ren）
 
+> 换机器 / 迁到正式服务器：看 [../docs/MIGRATION.md](../docs/MIGRATION.md)，一键脚本是 [install.sh](install.sh)。
+
+## 零、新机器一键安装
+```bash
+bash deploy/install.sh --check        # 只体检：Node、浏览器、xvfb、内存、三平台连通性
+sudo DOMAIN=你的域名 bash deploy/install.sh
+```
+脚本会自动：装 npm 依赖 → 建 data/.state → 写 systemd 单元（含 CHROME_PATH/PUBLIC_HOST）→ 启动 → 本机健康检查。
+浏览器路径不再写死，识别顺序是 `CHROME_PATH` 环境变量 → Playwright 自带内核 → 系统 chromium/chrome。
+
 ## 一、组成
 | 部分 | 位置 |
 |---|---|
