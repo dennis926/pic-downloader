@@ -1,7 +1,7 @@
 {
   "name": "pic-needai-ren",
   "version": "1.0.0",
-  "description": "",
+  "description": "拾图：粘贴小红书 / 抖音 / 微信公众号链接，抓取文章图片并批量打包下载",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -16,5 +16,8 @@
     "sharp": "^0.35.6"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
 }

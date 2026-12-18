@@ -1,6 +1,4 @@
-step "10. 记录安装状态（供 --rollback 使用）"
-write_state
-[[ -f "$STATE_FILE" ]] && ok "$STATE_FILE"#!/usr/bin/env bash
+#!/usr/bin/env bash
 # 拾图（pic-downloader）安装 / 迁移脚本（带安全兜底）
 #
 #   bash deploy/install.sh --check       只体检（含端口检查），不改任何东西
@@ -9,7 +7,7 @@ write_state
 #   sudo DOMAIN=pic.example.com bash deploy/install.sh
 #   sudo bash deploy/install.sh --rollback   按上次记录干净拆除
 #
-# 变量：PORT=3005 DOMAIN= SERVICE=pic-downloader FORCE=1 PORT_STRICT=1 CHROME_PATH=
+# 变量：PORT=3005 DOMAIN= SERVICE=pic-downloader FORCE=1 PORT_STRICT=1 CHROME_PATH= SSL_CERT= SSL_KEY=
 set -uo pipefail
 
 APP_DIR="${APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -419,6 +417,10 @@ echo
 if [[ -n "$DOMAIN" ]]; then
   step "9. 配置 Nginx 站点（$DOMAIN → 127.0.0.1:$CHOSEN_PORT）"
   NGINX_CREATED=1
+  # 证书路径：默认 Let's Encrypt；宝塔等面板可用 SSL_CERT= SSL_KEY= 覆盖
+  SSL_CERT="${SSL_CERT:-/etc/letsencrypt/live/$DOMAIN/fullchain.pem}"
+  SSL_KEY="${SSL_KEY:-/etc/letsencrypt/live/$DOMAIN/privkey.pem}"
+  [[ -f "$SSL_CERT" ]] || warn "证书文件不存在：$SSL_CERT（Nginx 校验会失败，站点配置将被撤销；可加 SSL_CERT= SSL_KEY= 指定已有证书）"
   cat > "$NGINX_CONF" <<NGX_EOF
 server {
     listen 80;
@@ -434,8 +436,8 @@ server {
     root $APP_DIR/public;
     index index.html;
 
-    ssl_certificate     /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
+    ssl_certificate     $SSL_CERT;
+    ssl_certificate_key $SSL_KEY;
 
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "SAMEORIGIN" always;
@@ -501,7 +503,7 @@ ok "$STATE_FILE"
 step "安装完成"
 echo "  服务名    ：$SERVICE"
 echo "  后端端口  ：127.0.0.1:$CHOSEN_PORT（不对外）"
-echo "  应用日志  ：/var/log/${SERVICE}.log"
+echo "  应用日志  ：$UNIT_LOG"
 echo "  安装记录  ：$STATE_FILE"
 echo "  本机访问  ：http://127.0.0.1:$CHOSEN_PORT/"
 [[ -n "$DOMAIN" ]] && echo "  对外地址  ：https://$DOMAIN/"

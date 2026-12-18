@@ -76,9 +76,18 @@ BASE=http://127.0.0.1:3005 bash tools/smoke.sh
 ```bash
 # DNS 上把 pic.needai.ren 的 A 记录指向新机 IP，等生效
 curl -s https://api.ipify.org                  # 确认新机出口 IP
-# 申请证书（脚本写的 Nginx 配置假定 certbot 路径；用 acme.sh 见 deploy/README.md）
+# 申请证书（脚本写的 Nginx 配置默认用 /etc/letsencrypt/live/<域名>/ 路径）
 certbot certonly --webroot -w /opt/pic-downloader/public -d pic.needai.ren
 nginx -t && nginx -s reload
+```
+
+证书不在默认路径（例如宝塔面板签的证书）时，用这两个变量指定即可，脚本会把它们写进站点配置：
+
+```bash
+sudo DOMAIN=pic.needai.ren \
+  SSL_CERT=/www/server/panel/vhost/cert/pic.needai.ren/fullchain.pem \
+  SSL_KEY=/www/server/panel/vhost/cert/pic.needai.ren/privkey.pem \
+  bash deploy/install.sh
 ```
 
 ### 5. 线上验收
