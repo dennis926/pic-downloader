@@ -1,5 +1,7 @@
 # 拾图 pic.needai.ren · 项目说明
 
+> 完整技术细节见 [TECH-MANUAL.md](TECH-MANUAL.md)；改代码前先看 [MAINTENANCE.md](MAINTENANCE.md)。
+
 ## 是什么
 一个在线小工具：粘贴小红书 / 抖音图文 / 微信公众号文章（也支持任意网页）的链接，抓取文章里的图片，预览、勾选后批量下载。
 线上地址：https://pic.needai.ren/ （HTTP 自动 301 到 HTTPS）

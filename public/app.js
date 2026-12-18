@@ -172,14 +172,20 @@
   };
 
   /* ================= 链接识别 ================= */
-  const URL_RE = /https?:\/\/[^\s<>"'，。；;、！!？?）)】\]]+/gi;
+  /* ⚠ 与后端 lib/links.js 的 extractUrls 保持同一套规则（两处必须一起改）：
+     ? & = 是 query 的一部分必须保留（小红书的 xsec_token 就在里面），
+     句尾标点放到匹配之后再剥，且不能剥结尾的 '='。 */
+  const URL_RE = /https?:\/\/[^\s<>"'，。；;、！!()（）【】\[\]{}《》「」『』\u4e00-\u9fff]+/gi;
 
   function detectLinks(text) {
-    const found = String(text || '').match(URL_RE) || [];
+    const src = String(text || '').replace(/&amp;/gi, '&');
+    const found = src.match(URL_RE) || [];
     const out = [];
     for (let raw of found) {
-      let u = raw.trim().replace(/[.,:]+$/, '');
-      u = u.replace(/[)）\]】。，、；;!！?？]+$/, '');
+      let u = raw.trim();
+      u = u.replace(/[\u200b\u200e\u200f\ufeff]/g, '');
+      u = u.replace(/[.,;:!?'"。！？，；、：）)】\]}>》」』\s]+$/, '');
+      u = u.replace(/[?&]+$/, '');
       if (!/^https?:\/\//i.test(u)) continue;
       if (out.indexOf(u) < 0) out.push(u);
     }

@@ -68,9 +68,22 @@ lib/
   extractors/          小红书 / 抖音 / 公众号 / 通用网页 四个提取器
 public/                前端三件套 + 图标
 tools/smoke.sh         端到端冒烟脚本
-deploy/                部署说明、systemd 单元、静态资源版本脚本
-docs/                  项目说明、前端规格、截图
+tools/test_links.mjs   链接识别回归测试
+tools/probe_xhs.mjs    小红书排查探针
+deploy/                部署说明、systemd 单元、静态资源版本脚本、install.sh
+docs/                  技术手册、修改须知、迁移手册、前端规格、截图
 ```
+
+## 文档地图
+
+| 文档 | 什么时候看 |
+|---|---|
+| [docs/TECH-MANUAL.md](docs/TECH-MANUAL.md) | **技术手册**：架构、每个文件的职责、解析/打包链路、接口契约、状态与缓存、并发、错误码、排障 |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | **修改须知**：改什么要同步改什么、踩过的坑、发布检查清单、反模式 |
+| [docs/MIGRATION.md](docs/MIGRATION.md) | 换机器 / 迁到正式服务器（含一键 `deploy/install.sh`） |
+| [deploy/README.md](deploy/README.md) | 本机运维速查：改前端/改后端后做什么、nginx 注意、故障对照 |
+| [docs/FRONTEND-SPEC.md](docs/FRONTEND-SPEC.md) | 界面结构、移动端约定、交互规格 |
+| [docs/PROJECT.md](docs/PROJECT.md) | 项目背景、实践过的操作路径、前端约定速记 |
 
 ## 接口
 
