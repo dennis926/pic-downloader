@@ -102,8 +102,10 @@ BASE=https://pic.needai.ren bash tools/smoke.sh
 |---|---|---|
 | `/api/health` 里 `chrome: 未找到…` | 新机没装浏览器，或 `CHROME_PATH` 指错 | `apt install chromium` 或在 systemd 里设 `CHROME_PATH` |
 | 抖音一直报「页面没有加载出图片」 | 没有 Xvfb（headless 会被反爬拦成空壳），或内存不足 | 确认单元用 `xvfb-run` 启动；`/api/health` 看 `memAvailableMB` |
-| 小红书报「缺少 xsec_token」 | 用户只贴了链接前半段 | 让用户用 App「分享 → 复制链接」整段粘贴（产品层面已有提示） |
+| 小红书报「缺少 xsec_token」 | 用户只贴了链接前半段 | 用 App「分享 → 复制链接」整段粘贴 |
 | `sharp` 装不上 / 启动报原生模块错误 | 架构不符（如 ARM）或 Node 版本过低 | `npm rebuild sharp`；Node 升到 20+ |
+| 装完 `502 Bad Gateway` | Nginx 反代的端口和实际监听端口不一致 | `ss -lntp \| grep 300` 看实际端口，再改 `proxy_pass`；脚本升级时会保持端口不变正是为了避免这个 |
+| 端口被占用想固定用某个 | 默认会自动避让 | `PORT_STRICT=1` 直接失败；或先释放占用端口再装 |
 
 ## 七、一句话版本
 
@@ -115,3 +117,22 @@ git clone https://github.com/dennis926/pic-downloader.git && cd pic-downloader \
 ```
 
 三行之内能在新机器上跑起来，最后一行「全部通过」才算装好。
+
+## 八、部署脚本的安全机制（清单）
+
+```bash
+bash deploy/install.sh --check     # 体检（含端口占用），不改
+bash deploy/install.sh --dry-run   # 预演：选哪个端口、写哪些文件
+sudo bash deploy/install.sh        # 安装
+sudo bash deploy/install.sh --rollback   # 卸载：停服务 + 删单元 + 撤站点
+```
+
+- **端口**：占用则自动在 +1…+50 找一个既没人监听、又能真正 bind 的端口，跳过 22/80/443/3306/6379 等系统端口；`PORT_STRICT=1` 改为直接失败。
+- **升级**：同目录已装 → 不换端口（否则 Nginx 反代必 502），沿用原 `PUBLIC_HOST` 与日志路径；显式传新 `PORT` 才会改，并提示同步改 `proxy_pass`。
+- **防重复部署**：同名服务但目录不同 → 拒绝；域名已被其它站点用 → 拒绝；**同目录已由别的服务名安装时明确提示**（并给出正确的 `SERVICE=` 命令）；都要 `FORCE=1` 才强行覆盖。
+- **改前备份**：单元与 Nginx 配置备份到 `.state/install-backup/<时间戳>/`。
+- **失败回滚**：健康检查 12 次不过 → 停服务；首次安装删单元，升级失败恢复升级前的单元版本。
+- **Nginx**：`nginx -t` 不过 → 撤销本次站点配置并恢复备份，服务本身继续跑。
+- **并发锁**：`flock /tmp/pic-downloader-install.lock`，防两人同装。
+- **暴露面**：后端只 `127.0.0.1`；脚本检查单元里没有 `0.0.0.0`；`.state/` 0700。
+- 安装记录写在 `.state/install.state.<服务名>`（0600），`--rollback` 依赖它。

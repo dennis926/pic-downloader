@@ -127,10 +127,26 @@ xvfb-run -a -s "-screen 0 1280x900x24" node server.js
 
 ```bash
 git clone https://github.com/dennis926/pic-downloader.git && cd pic-downloader
-bash deploy/install.sh --check                      # 体检：依赖、内存、三平台连通性
-sudo DOMAIN=你的域名 bash deploy/install.sh         # 装依赖 + 建服务 + Nginx
+bash deploy/install.sh --check                      # 体检：依赖、内存、三平台连通性、端口占用
+bash deploy/install.sh --dry-run                    # 预演：会用什么端口、写哪些文件，不改动
+sudo DOMAIN=你的域名 bash deploy/install.sh          # 装依赖 + 建服务 + Nginx
 BASE=http://127.0.0.1:3005 bash tools/smoke.sh      # 全链路冒烟，看到「全部通过」再切 DNS
 ```
+
+### 安装脚本自带的兜底（不是靠人记）
+
+| 机制 | 行为 |
+|---|---|
+| **端口占用自动避让** | 默认端口被占用时，自动在 +1…+50 区间找一个既能监听又能 bind 的空闲端口，并跳过 22/80/443/3306/6379 等系统端口；`PORT_STRICT=1` 可强制失败而不换 |
+| **升级不换端口** | 检测到同目录已安装时进入升级模式，沿用原端口——避免「自己占着自己」被误判为冲突而换端口，导致 Nginx 反代 502 |
+| **重复部署保护** | 同名服务但工作目录不同 → 拒绝（除非 `FORCE=1`）；域名已被别的站点占用 → 拒绝（除非 `FORCE=1`） |
+| **改前备份** | 覆盖 systemd 单元 / Nginx 配置前，先备份到 `.state/install-backup/<时间戳>/` |
+| **失败自动回滚** | 启动后 12 次健康检查不过 → 自动停服务并回滚；升级失败则恢复升级前的单元版本 |
+| **Nginx 校验失败只撤站点** | `nginx -t` 不过时撤销本次写入并恢复旧配置，服务本身继续在 127.0.0.1 运行 |
+| **一键卸载** | `sudo bash deploy/install.sh --rollback` 停止服务、删除单元、撤掉站点配置 |
+| **并发锁** | 用 `flock` 防止两个人同时装 |
+| **只监听本机** | 后端固定 `127.0.0.1`，公网只能经 Nginx；脚本还会检查单元里没有 `0.0.0.0` |
+| **密钥权限** | `.state/` 设为 0700，`secret.key` 不入库 |
 
 浏览器路径不再写死：按 `CHROME_PATH` 环境变量 → Playwright 自带内核 → 系统 chromium/chrome 的顺序查找。
 `/api/health` 会回显 `chrome`、`display`、`memAvailableMB`、`host`，迁完先看它确认环境对不对。
