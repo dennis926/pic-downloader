@@ -49,6 +49,9 @@
 5. 手机端 ZIP 完成后**不自动跳转下载**，只给按钮；桌面端自动触发一次并在提示语里说明。
 
 ## 常被问到的行为细节
+- **小红书链接必须整条粘**：网页版地址栏里的 `?xsec_token=…&xsec_source=pc_feed` 是访问凭证，剪掉只剩 `/discovery/item/<id>` 会被小红书拒绝（300031）。`lib/links.js` 早期版本把半角 `?` 当句尾标点，导致 query 被砍、报"已删除"——已修（2026-12-18），现按「原路径+原 query → 标准路径+原 query → 重配 xsec_source → 裸链接」依次尝试。
+- 报错分类：缺 token → `XHS_TOKEN`（提示怎么重新复制）；token 过期/风控 → `XHS_LIMIT`；真删除或仅自己可见 → `XHS_EMPTY`。
+- 回归测试：`node tools/test_links.mjs`（链接识别 10 例 + 平台/id 识别），改 `lib/links.js` 或 `lib/extractors/xhs.js` 后必跑。
 - 0 张被勾选时，设置面板里的主按钮显示「请先选择图片」并 disabled。
 - 输入 8 条相同链接 → 识别为 1 条（去重），不是 8 条。
 - 空输入点解析 → 「请先粘贴链接，或点击下方示例链接填入一条真实可用的链接」。

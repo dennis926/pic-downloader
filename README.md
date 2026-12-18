@@ -100,6 +100,13 @@ xvfb-run -a -s "-screen 0 1280x900x24" node server.js
 
 打开 <http://127.0.0.1:3005/>。
 
+## 链接怎么粘（很重要）
+
+- **链接里的 query 必须整条粘**：小红书网页版的 `?xsec_token=…&xsec_source=…` 是访问凭证，砍掉会打不开笔记。程序会完整保留 query，并自动清理粘在尾部的句号、括号、中文说明文字。
+- 小红书候选地址按「原路径+原 query → 标准笔记路径+原 query → 重配 xsec_source → 裸链接」顺序尝试，`xsec_token` 与 `xsec_source` 保持成对，避免 token 与来源不匹配被拒。
+- 用 App 的「分享 → 复制链接」（`xhslink.com/…` 短链）也可以，整段文字一起粘进来即可。
+- 报错会说清原因：缺 token（`XHS_TOKEN`）、风控拦截/ token 过期（`XHS_LIMIT`，300031）、笔记已删除或仅自己可见（`XHS_EMPTY`）。
+
 ## 安全设计
 
 - 图片代理必须带 HMAC 签名（密钥首次启动自动生成在 `.state/secret.key`），不是开放代理。

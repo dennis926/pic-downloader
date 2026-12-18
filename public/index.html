@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://pic.needai.ren/" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/favicon.svg" />
-<link rel="stylesheet" href="/app.css?v=a0512c24" />
+<link rel="stylesheet" href="/app.css?v=e4b4d250" />
 </head>
 <body>
 
@@ -59,7 +59,8 @@
       <label class="field-label" for="linkInput">粘贴分享链接或整段分享文字</label>
       <span class="kbd-hint"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><span>+</span><kbd>Enter</kbd><span>解析</span></span>
     </div>
-    <textarea id="linkInput" rows="4" spellcheck="false" autocomplete="off" placeholder="一次最多 6 条链接，支持整段分享文案：&#10;https://www.rednote.com/discovery/item/…&#10;复制时连同“复制链接”带出的文字一起粘贴也可以，会自动提取其中链接"></textarea>
+    <textarea id="linkInput" rows="4" spellcheck="false" autocomplete="off" placeholder="一次最多 6 条链接，支持整段分享文案：&#10;https://www.xiaohongshu.com/discovery/item/…&#10;复制时连同“复制链接”带出的文字一起粘贴也可以，会自动提取其中链接"></textarea>
+    <p class="input-tip">小红书网页版复制的链接<span>整条都要粘</span>：问号后面的 <code>xsec_token=…</code> 是访问凭证，缺了会打不开笔记。用 App 的「分享 → 复制链接」也可以。</p>
     <div class="chips" id="platformChips" hidden></div>
     <div class="alert error inline" id="inputError" hidden></div>
     <div class="input-actions">
