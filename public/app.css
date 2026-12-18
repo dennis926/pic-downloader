@@ -389,6 +389,50 @@ kbd{
 .link-btn:hover{color:var(--blue);border-color:rgba(110,195,255,.4);background:rgba(110,195,255,.06)}
 .empty-foot{text-align:center;color:var(--muted-2);font-size:12px;margin:16px 0 0}
 
+/* ---------------- 使用说明与限额 ---------------- */
+.usage{
+  margin:28px 0 8px;padding:18px 16px 10px;border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+}
+.usage-title{
+  margin:0 0 12px;display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--muted);
+}
+.usage-title .ic{width:15px;height:15px;color:var(--blue);opacity:.85}
+.usage-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.usage-item{
+  display:flex;flex-direction:column;gap:3px;min-width:0;
+  padding:11px 12px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(13,16,20,.55);
+}
+.usage-item b{font-size:15px;font-weight:650;color:var(--txt);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.usage-item span{font-size:12px;line-height:1.5;color:var(--muted)}
+.usage-note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:12px;line-height:1.65;color:var(--muted-2)}
+.usage-note .ic{width:14px;height:14px;margin-top:3px;flex:none;opacity:.75}
+.usage-faq{margin-top:14px;border-top:1px solid var(--line)}
+.usage-faq summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  min-height:46px;padding:8px 0;font-size:13px;font-weight:600;color:var(--txt-2);
+  -webkit-tap-highlight-color:transparent;
+}
+.usage-faq summary::-webkit-details-marker{display:none}
+.usage-faq summary .ic{width:16px;height:16px;color:var(--muted);transition:transform .2s}
+.usage-faq[open] summary .ic{transform:rotate(180deg)}
+.usage-faq dl{margin:0 0 8px;padding:0}
+.usage-faq dt{font-size:13px;font-weight:600;color:var(--txt);margin-top:12px}
+.usage-faq dt:first-child{margin-top:2px}
+.usage-faq dd{margin:4px 0 0;font-size:12.5px;line-height:1.75;color:var(--muted)}
+.usage-faq code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+  padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--rose);
+}
+@media (max-width:559px){
+  .usage{padding:16px 13px 6px;margin-top:24px}
+  .usage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .usage-item{padding:10px 11px}
+  .usage-item b{font-size:14px}
+}
+
 /* ---------------- 底部操作条 ---------------- */
 .bottombar{
   position:fixed;left:0;right:0;bottom:0;z-index:45;

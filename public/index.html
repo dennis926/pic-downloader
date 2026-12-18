@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://pic.needai.ren/" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/favicon.svg" />
-<link rel="stylesheet" href="/app.css?v=e4b4d250" />
+<link rel="stylesheet" href="/app.css?v=a6bd2203" />
 </head>
 <body>
 
@@ -137,6 +137,36 @@
     <p class="empty-foot">普通网页链接同样支持，例如博客、新闻与商品详情页。</p>
   </section>
 
+  <!-- 限额数字与代码同步：server.js rateLimit(parse 40/zip 30)、lib/jobs.js MAX_ITEMS 300、lib/net.js MAX_BYTES 30MB、ISSUED_TTL 3h、links slice(0,6)。改代码时这里要一起改 -->
+  <section class="usage" id="usage" aria-labelledby="usageTitle">
+    <h2 class="usage-title" id="usageTitle"><svg class="ic"><use href="#i-doc"/></svg>使用说明与限额</h2>
+    <ul class="usage-grid">
+      <li class="usage-item"><b>6 条</b><span>一次最多粘贴 6 条链接，多出的只解析前 6 条</span></li>
+      <li class="usage-item"><b>300 张</b><span>单次打包的图片总数上限</span></li>
+      <li class="usage-item"><b>30 MB</b><span>单张图片体积上限，超过会跳过并说明</span></li>
+      <li class="usage-item"><b>40 次 / 小时</b><span>同一 IP 的解析次数上限</span></li>
+      <li class="usage-item"><b>30 次 / 小时</b><span>同一 IP 的打包下载次数上限</span></li>
+      <li class="usage-item"><b>3 小时</b><span>解析后图片地址的有效期，过期请重新解析</span></li>
+    </ul>
+    <p class="usage-note">
+      <svg class="ic"><use href="#i-clock"/></svg>
+      <span>15 分钟内重复粘贴同一条链接会直接返回上次的结果，不必重新等待；超过 3 小时请重新解析一次再下载。</span>
+    </p>
+    <details class="usage-faq">
+      <summary><span>常见问题</span><svg class="ic"><use href="#i-chev"/></svg></summary>
+      <dl>
+        <dt>提示「操作太频繁，请稍等一会儿再试」</dt>
+        <dd>解析或打包超过了每小时上限（40 次 / 30 次）。等一会儿再试即可，不影响已经解析出的图片。</dd>
+        <dt>解析失败一般是什么原因？</dt>
+        <dd>小红书链接要整条复制，问号后的 <code>xsec_token=…</code> 是访问凭证，缺了会打不开笔记；链接过期、笔记已删除或设为仅自己可见也会失败；平台偶尔风控拦截，稍后重试通常就能恢复。</dd>
+        <dt>手机上下的图片和压缩包在哪？</dt>
+        <dd>iPhone 在「文件」App 的「下载项」里；安卓一般在「下载」文件夹，也可以直接在浏览器的下载列表里打开。</dd>
+        <dt>能一次下载多篇文章的图片吗？</dt>
+        <dd>可以。一次粘贴多条链接，解析后各自成卡片，勾选后一起打包，文件名按各自文章的标题和编号生成。</dd>
+      </dl>
+    </details>
+  </section>
+
 </main>
 
 <div class="bottombar" id="bottombar" hidden>
@@ -244,6 +274,6 @@
   <p class="lb-tip">← → 切换 · Esc 关闭 · 手机可左右滑动</p>
 </div>
 
-<script src="/app.js?v=266f66d6" defer></script>
+<script src="/app.js?v=c7460df4" defer></script>
 </body>
 </html>

@@ -53,6 +53,7 @@
 - 报错分类：缺 token → `XHS_TOKEN`（提示怎么重新复制）；token 过期/风控 → `XHS_LIMIT`；真删除或仅自己可见 → `XHS_EMPTY`。
 - 回归测试：`node tools/test_links.mjs`（链接识别 10 例 + 平台/id 识别），改 `lib/links.js` 或 `lib/extractors/xhs.js` 后必跑。
 - 0 张被勾选时，设置面板里的主按钮显示「请先选择图片」并 disabled。
+- 页面底部有「使用说明与限额」区（`#usage`）：6 条链接 / 300 张 / 30MB / 40 次一小时 / 30 次一小时 / 3 小时，数字与代码一一对应，改限额时两边要同步（`server.js` rateLimit、`lib/jobs.js` MAX_ITEMS、`lib/net.js` MAX_BYTES、`ISSUED_TTL`、`slice(0,6)`）。
 - 输入 8 条相同链接 → 识别为 1 条（去重），不是 8 条。
 - 空输入点解析 → 「请先粘贴链接，或点击下方示例链接填入一条真实可用的链接」。
 

@@ -18,7 +18,7 @@
   };
   const KIND = { images: '图集', video: '视频', article: '文章' };
   const DEFAULT_SETTINGS = { mode: 'title', custom: '图片', digits: 2, start: 1, pack: 'zip', fmt: 'jpg' };
-  const DEFAULT_NOTE = '一次最多 6 条 · 公众号 1–3 秒，小红书 / 抖音约 10 秒';
+  const DEFAULT_NOTE = '一次最多 6 条 · 公众号 1–3 秒，小红书 / 抖音约 10 秒 · 限额见页底';
 
   /* ================= 工具 ================= */
   const $ = (sel, root = document) => root.querySelector(sel);
